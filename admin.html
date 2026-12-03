@@ -265,6 +265,15 @@ body[data-v=usuarios] .fbar,body[data-v=usuarios] #fToggle{display:none!importan
 .mic.ok{background:#dcf5ea;color:#0b5a3f}
 .bot{overflow-x:auto}.bot .ni{min-width:60px}
 @media(max-width:700px){.usrform{grid-template-columns:1fr}}
+/* ---- Asesores por tienda: acordeón ---- */
+.avg{margin-top:10px;border:1px solid var(--ln);border-radius:14px;overflow:hidden}
+.avh{display:flex;align-items:center;gap:10px;width:100%;padding:14px 16px;border:0;background:#fff;cursor:pointer;text-align:left;font-weight:700;font-size:15px}
+.avh:hover,.avg.open .avh{background:var(--bg)}
+.avt{flex:1;min-width:0;overflow-wrap:anywhere}
+.avc{color:var(--mut);font-weight:600;font-size:13px;text-align:right}
+.chev{flex:none;width:8px;height:8px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:rotate(45deg);margin:-3px 4px 0 2px;transition:transform .2s}
+.avg.open .chev{transform:rotate(-135deg);margin-top:3px}
+.avl{padding:0 14px 8px;border-top:1px solid var(--ln)}.avl .av:first-child{border-top:0}
 </style>
 </head>
 <body data-v="resumen">
@@ -382,7 +391,7 @@ body[data-v=usuarios] .fbar,body[data-v=usuarios] #fToggle{display:none!importan
 </section>
 <section class="card">
 <div class="ch"><h2>Asesores por tienda</h2><span class="sub" id="advCount" style="margin:0"></span></div>
-<div class="advtool"><input class="srch" id="advQ" type="search" placeholder="Buscar asesor"><label><input type="checkbox" id="advOff" checked> Mostrar dados de baja</label></div>
+<div class="advtool"><input class="srch" id="advQ" type="search" placeholder="Buscar asesor"><label><input type="checkbox" id="advOff" checked> Mostrar dados de baja</label><button type="button" class="btn sm" id="advAllBtn">Expandir todas</button></div>
 <div id="advBox"><div class="empty">Cargando…</div></div>
 </section>
 </div>
@@ -1124,7 +1133,7 @@ $("purgeBtn").addEventListener("click",purgeMass);
 $("sendList").addEventListener("click",e=>{const b=e.target.closest("[data-wk]");if(b)purgeOne(b.dataset.wk)});
 
 /* ---------- Asesores: altas, bajas y edición (solo administrador) ---------- */
-let advAll=[],advShowOff=true,advQ="",advBusy=false;
+let advAll=[],advShowOff=true,advQ="",advBusy=false,advOpen=new Set();
 const storeName=id=>(stores.find(s=>String(s.id)===String(id))||{}).name||"Tienda";
 const advKey=x=>String(x||"").trim().replace(/\s+/g," ").toLowerCase();
 const advErr=e=>e&&e.code==="42501"?"Sin permiso en la base de datos. Ejecuta el SQL de permisos de asesores.":(e&&e.message)||"Error desconocido";
@@ -1150,10 +1159,13 @@ const list=advAll.filter(a=>(advShowOff||a.active)&&(!q||String(a.name).toLowerC
 const out=stores.map(s=>{
 const l=list.filter(a=>String(a.store_id)===String(s.id)).sort((a,b)=>(b.active-a.active)||String(a.name).localeCompare(String(b.name)));
 if(q&&!l.length)return "";
-const n=advAll.filter(a=>String(a.store_id)===String(s.id)&&a.active).length;
-return `<div class="avg"><h3>${esc(s.name)}<span>${n} ${n===1?"activo":"activos"}</span></h3>`+
-(l.length?l.map(a=>`<div class="av ${a.active?"":"off"}"><div class="avn"><b>${esc(a.name)}</b><small>${a.active?"Activo":"Dado de baja"}</small></div><div class="avb"><button type="button" class="btn sm" data-av="edit" data-id="${escA(a.id)}">Editar</button><button type="button" class="btn sm ${a.active?"rd":"ok"}" data-av="tog" data-id="${escA(a.id)}">${a.active?"Dar de baja":"Reactivar"}</button>${a.active?"":`<button type="button" class="trb" data-av="del" data-id="${escA(a.id)}" aria-label="Eliminar definitivamente">${ic("trash")}</button>`}</div></div>`).join(""):'<div class="empty">Sin asesores en esta tienda.</div>')+"</div>";
+const mine=advAll.filter(a=>String(a.store_id)===String(s.id)),n=mine.filter(a=>a.active).length,off=mine.length-n;
+const open=!!q||advOpen.has(String(s.id));
+const rows=l.length?l.map(a=>`<div class="av ${a.active?"":"off"}"><div class="avn"><b>${esc(a.name)}</b><small>${a.active?"Activo":"Dado de baja"}</small></div><div class="avb"><button type="button" class="btn sm" data-av="edit" data-id="${escA(a.id)}">Editar</button><button type="button" class="btn sm ${a.active?"rd":"ok"}" data-av="tog" data-id="${escA(a.id)}">${a.active?"Dar de baja":"Reactivar"}</button>${a.active?"":`<button type="button" class="trb" data-av="del" data-id="${escA(a.id)}" aria-label="Eliminar definitivamente">${ic("trash")}</button>`}</div></div>`).join(""):'<div class="empty">Sin asesores en esta tienda.</div>';
+return `<div class="avg ${open?"open":""}"><button type="button" class="avh" data-ac="${escA(s.id)}" aria-expanded="${open}"><span class="avt">${esc(s.name)}</span><span class="avc">${n} ${n===1?"activo":"activos"}${off?" · "+off+(off===1?" de baja":" de baja"):""}</span><i class="chev"></i></button>${open?`<div class="avl">${rows}</div>`:""}</div>`;
 }).join("");
+const allOpen=stores.length&&stores.every(s=>advOpen.has(String(s.id)));
+$("advAllBtn").textContent=allOpen?"Contraer todas":"Expandir todas";
 $("advBox").innerHTML=out||'<div class="empty">No hay asesores que coincidan.</div>';
 }
 /* Recarga la lista y los filtros del panel después de cada cambio */
@@ -1181,11 +1193,12 @@ if(dup)return toast(dup.active?"Ese asesor ya existe en esa tienda.":"Ese asesor
 advDo($("advAdd"),async()=>{
 const r=await db.from("store_advisors").insert({store_id:sid,name,active:true}).select("id");
 if(r.error)throw r.error;advRows(r);
-$("advName").value="";
+$("advName").value="";advOpen.add(String(sid));
 },"Asesor agregado.");
 };
 $("advName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("advAdd").click()}});
 $("advQ").addEventListener("input",e=>{advQ=e.target.value;drawAdv()});
+$("advAllBtn").onclick=()=>{const all=stores.length&&stores.every(s=>advOpen.has(String(s.id)));advOpen=all?new Set():new Set(stores.map(s=>String(s.id)));drawAdv()};
 $("advOff").addEventListener("change",e=>{advShowOff=e.target.checked;drawAdv()});
 
 /* Editar nombre */
@@ -1248,6 +1261,7 @@ if(r.error)throw r.error;advRows(r);
 },"Asesor eliminado.");
 }
 $("advBox").addEventListener("click",e=>{
+const h=e.target.closest("[data-ac]");if(h){const k=h.dataset.ac;advOpen.has(k)?advOpen.delete(k):advOpen.add(k);drawAdv();return}
 const b=e.target.closest("[data-av]");if(!b||!isAdmin)return;
 ({edit:advEdit,tog:advToggle,del:advDelete})[b.dataset.av](b.dataset.id);
 });
