@@ -239,6 +239,32 @@ body.mo{overflow:hidden}
 .mb:disabled{opacity:.55;cursor:default}
 #toast.bad{background:#a8261b}
 @media(max-width:560px){.pgbar{justify-content:center}.pgi{width:100%;text-align:center}.pgz{width:100%;justify-content:center}.pgs{flex-wrap:nowrap;gap:4px}.pgb{min-width:34px;height:42px;padding:0 4px}.pgd{padding:0;width:14px;text-align:center}.mbtn{flex-direction:column-reverse}.mb{padding:15px}.mbig{font-size:50px}.rcol{flex-direction:column;align-items:flex-end;gap:6px}}
+/* ---- pestaña Asesores ---- */
+body[data-v=asesores] .fbar,body[data-v=asesores] #fToggle{display:none!important}
+.advform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:10px;align-items:end}
+.advform label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
+.advform select,.advform input{padding:11px;border:1.5px solid var(--ln);border-radius:11px;background:#fff;font-size:14px;color:var(--ink);width:100%}
+.advtool{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 2px}
+.advtool label{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--mut);font-weight:600}
+.avg{margin-top:18px}.avg h3{font-size:15px;display:flex;justify-content:space-between;gap:8px;margin-bottom:2px}.avg h3 span{color:var(--mut);font-weight:600;font-size:13px}
+.av{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 4px;border-top:1px solid var(--ln)}
+.av.off .avn b{color:var(--mut);text-decoration:line-through}
+.avn{min-width:0}.avn b{display:block;overflow-wrap:anywhere}.avn small{color:var(--mut);font-size:12.5px}
+.avb{display:flex;gap:8px;flex:none;align-items:center}
+.mi{max-width:none;margin-top:12px;font-size:16px}
+.mb.pr{background:linear-gradient(135deg,var(--b),var(--b2));color:#fff}
+@media(max-width:700px){.advform{grid-template-columns:1fr}.av{flex-wrap:wrap}.avb{width:100%}.avb .btn{flex:1}.avb .trb{flex:none}}
+/* ---- pestaña Usuarios ---- */
+body[data-v=usuarios] .fbar,body[data-v=usuarios] #fToggle{display:none!important}
+.usrform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.usrform label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
+.usrform select,.usrform input{padding:11px;border:1.5px solid var(--ln);border-radius:11px;background:#fff;font-size:14px;color:var(--ink);width:100%}
+.usrform .pwrow{display:flex;gap:8px}.usrform .pwrow input{flex:1;min-width:0}
+.usrform .full{grid-column:1/-1}
+.me2{font-style:normal;font-size:11px;font-weight:700;background:#e8ebf4;color:var(--mut);border-radius:99px;padding:2px 8px;margin-left:4px;vertical-align:middle}
+.mic.ok{background:#dcf5ea;color:#0b5a3f}
+.bot{overflow-x:auto}.bot .ni{min-width:60px}
+@media(max-width:700px){.usrform{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-v="resumen">
@@ -344,6 +370,42 @@ body.mo{overflow:hidden}
 <div id="sendList"></div></section>
 </div>
 
+<div class="view hidden adm" id="v-asesores">
+<section class="card">
+<div class="ch"><h2>Agregar asesor</h2></div>
+<p class="sub">Elige la tienda y escribe el nombre tal como quieres que aparezca en el formulario y en los reportes.</p>
+<div class="advform">
+<label>Tienda<select id="advStore"></select></label>
+<label>Nombre del asesor<input id="advName" maxlength="80" autocomplete="off" placeholder="Nombre y apellido"></label>
+<button type="button" class="btn p" id="advAdd">Agregar</button>
+</div>
+</section>
+<section class="card">
+<div class="ch"><h2>Asesores por tienda</h2><span class="sub" id="advCount" style="margin:0"></span></div>
+<div class="advtool"><input class="srch" id="advQ" type="search" placeholder="Buscar asesor"><label><input type="checkbox" id="advOff" checked> Mostrar dados de baja</label></div>
+<div id="advBox"><div class="empty">Cargando…</div></div>
+</section>
+</div>
+
+<div class="view hidden adm" id="v-usuarios">
+<section class="card">
+<div class="ch"><h2>Crear usuario</h2></div>
+<p class="sub">Da acceso al panel a un administrador o a un gerente de tienda. Tú defines la contraseña y se la compartes.</p>
+<div class="usrform">
+<label class="full">Correo<input id="usrEmail" type="email" autocomplete="off" placeholder="correo@ejemplo.com"></label>
+<label class="full">Contraseña temporal<div class="pwrow"><input id="usrPw" autocomplete="off" placeholder="Mínimo 8 caracteres"><button type="button" class="btn sm" id="usrGen">Generar</button></div></label>
+<label>Rol<select id="usrRole"><option value="manager">Gerente</option><option value="admin">Administrador</option></select></label>
+<label id="usrStoreW">Tienda del gerente<select id="usrStore"></select></label>
+<button type="button" class="btn p full" id="usrAdd">Crear usuario</button>
+</div>
+</section>
+<section class="card">
+<div class="ch"><h2>Usuarios con acceso</h2><span class="sub" id="usrCount" style="margin:0"></span></div>
+<div class="advtool"><input class="srch" id="usrQ" type="search" placeholder="Buscar por correo"></div>
+<div id="usrBox"><div class="empty">Cargando…</div></div>
+</section>
+</div>
+
 </main>
 </div>
 
@@ -363,7 +425,7 @@ const ADMIN_EMAILS=["ethelredbcp@gmail.com","distrital.se@gmail.com"];
 const F=["service_rating","attention_rating","information_rating","solution_rating","recommendation_rating"];
 const MN={general:"Promedio general",service_rating:"Atención",attention_rating:"Conocimiento Producto",information_rating:"Adición",solution_rating:"Caja",recommendation_rating:"Experiencia"};
 const SH={service_rating:"Atención",attention_rating:"Conocimiento",information_rating:"Adición",solution_rating:"Caja",recommendation_rating:"Experiencia"};
-const TITLES={resumen:"Resumen",ranking:"Ranking",tiendas:"Tiendas",encuestas:"Encuestas",whatsapp:"WhatsApp"};
+const TITLES={resumen:"Resumen",ranking:"Ranking",tiendas:"Tiendas",asesores:"Asesores",usuarios:"Usuarios",encuestas:"Encuestas",whatsapp:"WhatsApp"};
 const LOW=3,MINCMP=10,PER=10;
 let db,reviews=[],stores=[],advisors=[],filtered=[],base=[],prevSet=null,user=null,isAdmin=false,storeId=null,shown=10,epage=1,eper=10,purging=false,rankAll=false,rkq="",metric="",gran="",whoTxt="",qt,sends=[],sendsOk=true,view="resumen",sendList=[],sendPage=1,tdata=null;
 const selected=new Set();
@@ -403,19 +465,20 @@ check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 pct:'<path d="M19 5L5 19M7 7h.01M17 17h.01"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/>',
 timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
-user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 21a7 7 0 0 0-3-5.8"/>'
 };
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||""}</svg>`;
 document.querySelectorAll("[data-ic]").forEach(e=>e.insertAdjacentHTML("afterbegin",ic(e.dataset.ic)));
 
 /* ---------- navegación ---------- */
-const NAV=[["resumen","Resumen","dash"],["ranking","Ranking","trophy"],["tiendas","Tiendas","store","adm"],["encuestas","Encuestas","list"],["whatsapp","WhatsApp","send"]];
+const NAV=[["resumen","Resumen","dash"],["ranking","Ranking","trophy"],["tiendas","Tiendas","store","adm"],["asesores","Asesores","user","adm"],["usuarios","Usuarios","users","adm"],["encuestas","Encuestas","list"],["whatsapp","WhatsApp","send"]];
 const navHtml=NAV.map(([k,l,i,c])=>`<button class="ni ${c||""}" data-v="${k}">${ic(i)}<span>${l}</span></button>`).join("");
 $("sideNav").innerHTML=navHtml;$("botNav").innerHTML=navHtml;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b&&b.classList.contains("ni"))setView(b.dataset.v)});
 function initialView(){const h=location.hash.slice(1);return h==="envios"?"whatsapp":NAV.some(n=>n[0]===h)?h:"resumen"}
 function setView(v){
-if(v==="tiendas"&&!isAdmin)v="resumen";
+if((v==="tiendas"||v==="asesores"||v==="usuarios")&&!isAdmin)v="resumen";
 view=v;document.body.dataset.v=v;
 document.querySelectorAll(".view").forEach(e=>e.classList.toggle("hidden",e.id!=="v-"+v));
 document.querySelectorAll(".ni[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
@@ -471,7 +534,7 @@ $("loginBtn").onclick=loginAdmin;
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();loginAdmin()}});
 async function doLogout(){
 if(db)await db.auth.signOut();
-user=null;isAdmin=false;storeId=null;reviews=[];stores=[];advisors=[];filtered=[];base=[];selected.clear();
+user=null;isAdmin=false;storeId=null;reviews=[];stores=[];advisors=[];advAll=[];usrAll=[];filtered=[];base=[];selected.clear();
 $("app").classList.add("hidden");$("login").classList.remove("hidden");$("password").value="";
 }
 document.querySelectorAll(".lo").forEach(b=>b.onclick=doLogout);
@@ -555,7 +618,7 @@ const pr=prevRange();
 prevSet=pr?reviews.filter(r=>{const t=+new Date(r.created_at);return t>=pr[0]&&t<=pr[1]&&pass(r)&&txtOk(r)}):null;
 badge();markRange();paint();
 }
-function paint(){({resumen:rResumen,ranking:rRanking,tiendas:rTiendas,encuestas:rEncuestas,whatsapp:rWhatsApp})[view]()}
+function paint(){({resumen:rResumen,ranking:rRanking,tiendas:rTiendas,asesores:rAsesores,usuarios:rUsuarios,encuestas:rEncuestas,whatsapp:rWhatsApp})[view]()}
 function badge(){
 let n=0;
 if(isAdmin&&$("storeFilter").value)n++;
@@ -1059,6 +1122,264 @@ afterPurge();toast(msg,bad);
 }
 $("purgeBtn").addEventListener("click",purgeMass);
 $("sendList").addEventListener("click",e=>{const b=e.target.closest("[data-wk]");if(b)purgeOne(b.dataset.wk)});
+
+/* ---------- Asesores: altas, bajas y edición (solo administrador) ---------- */
+let advAll=[],advShowOff=true,advQ="",advBusy=false;
+const storeName=id=>(stores.find(s=>String(s.id)===String(id))||{}).name||"Tienda";
+const advKey=x=>String(x||"").trim().replace(/\s+/g," ").toLowerCase();
+const advErr=e=>e&&e.code==="42501"?"Sin permiso en la base de datos. Ejecuta el SQL de permisos de asesores.":(e&&e.message)||"Error desconocido";
+async function loadAdvAll(){
+const r=await db.from("store_advisors").select("id,name,store_id,active,created_at").order("name");
+if(r.error)throw r.error;
+advAll=r.data||[];
+}
+async function rAsesores(){
+if(!isAdmin)return;
+if(advAll.length)drawAdv();
+try{await loadAdvAll();drawAdv()}
+catch(e){console.error("ASESORES:",e);$("advBox").innerHTML='<div class="err">No se pudieron cargar los asesores: '+esc(advErr(e))+"</div>"}
+}
+function drawAdv(){
+const sel=$("advStore"),old=sel.value;
+sel.innerHTML='<option value="">Elige la tienda</option>'+stores.map(s=>`<option value="${escA(s.id)}">${esc(s.name)}</option>`).join("");
+if(stores.some(s=>String(s.id)===old))sel.value=old;
+const q=advQ.trim().toLowerCase();
+const on=advAll.filter(a=>a.active).length;
+$("advCount").textContent=on+(on===1?" activo":" activos")+" · "+(advAll.length-on)+(advAll.length-on===1?" inactivo":" inactivos");
+const list=advAll.filter(a=>(advShowOff||a.active)&&(!q||String(a.name).toLowerCase().includes(q)));
+const out=stores.map(s=>{
+const l=list.filter(a=>String(a.store_id)===String(s.id)).sort((a,b)=>(b.active-a.active)||String(a.name).localeCompare(String(b.name)));
+if(q&&!l.length)return "";
+const n=advAll.filter(a=>String(a.store_id)===String(s.id)&&a.active).length;
+return `<div class="avg"><h3>${esc(s.name)}<span>${n} ${n===1?"activo":"activos"}</span></h3>`+
+(l.length?l.map(a=>`<div class="av ${a.active?"":"off"}"><div class="avn"><b>${esc(a.name)}</b><small>${a.active?"Activo":"Dado de baja"}</small></div><div class="avb"><button type="button" class="btn sm" data-av="edit" data-id="${escA(a.id)}">Editar</button><button type="button" class="btn sm ${a.active?"rd":"ok"}" data-av="tog" data-id="${escA(a.id)}">${a.active?"Dar de baja":"Reactivar"}</button>${a.active?"":`<button type="button" class="trb" data-av="del" data-id="${escA(a.id)}" aria-label="Eliminar definitivamente">${ic("trash")}</button>`}</div></div>`).join(""):'<div class="empty">Sin asesores en esta tienda.</div>')+"</div>";
+}).join("");
+$("advBox").innerHTML=out||'<div class="empty">No hay asesores que coincidan.</div>';
+}
+/* Recarga la lista y los filtros del panel después de cada cambio */
+async function advRefresh(){await loadAdvAll();await loadAdvisors();drawAdv()}
+async function advDo(btn,fn,okMsg){
+if(advBusy)return;advBusy=true;if(btn)btn.disabled=true;
+try{
+if(!await adminOk())throw new Error("Tu sesión ya no tiene permisos de administrador.");
+await fn();
+await advRefresh();
+closeModal();toast(okMsg);
+}catch(e){console.error("ASESORES:",e);toast(advErr(e),true)}
+finally{advBusy=false;if(btn)btn.disabled=false}
+}
+const advRows=r=>{if(!r.data||!r.data.length)throw new Error("No se pudo guardar el cambio (sin permiso). Ejecuta el SQL de permisos de asesores.")};
+
+/* Alta */
+$("advAdd").onclick=()=>{
+const sid=$("advStore").value,name=$("advName").value.trim().replace(/\s+/g," ");
+if(!sid)return toast("Elige la tienda.",true);
+if(name.length<2)return toast("Escribe el nombre del asesor.",true);
+if(name.length>80)return toast("El nombre es demasiado largo.",true);
+const dup=advAll.find(a=>String(a.store_id)===String(sid)&&advKey(a.name)===advKey(name));
+if(dup)return toast(dup.active?"Ese asesor ya existe en esa tienda.":"Ese asesor está dado de baja: reactívalo en la lista.",true);
+advDo($("advAdd"),async()=>{
+const r=await db.from("store_advisors").insert({store_id:sid,name,active:true}).select("id");
+if(r.error)throw r.error;advRows(r);
+$("advName").value="";
+},"Asesor agregado.");
+};
+$("advName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("advAdd").click()}});
+$("advQ").addEventListener("input",e=>{advQ=e.target.value;drawAdv()});
+$("advOff").addEventListener("change",e=>{advShowOff=e.target.checked;drawAdv()});
+
+/* Editar nombre */
+function advEdit(id){
+const a=advAll.find(x=>String(x.id)===String(id));if(!a)return;
+openModal(`<h3 id="mttl">Editar asesor</h3>
+<p class="mscope" style="text-align:center">${esc(storeName(a.store_id))}</p>
+<input class="srch mi" id="mName" maxlength="80" autocomplete="off" value="${escA(a.name)}">
+<p class="mwarn">Las encuestas y envíos anteriores conservan el nombre anterior, porque se guardan con el nombre escrito. Si solo quieres que deje de aparecer, usa “Dar de baja”.</p>
+<div class="mbtn"><button type="button" class="mb" id="mCancel">Cancelar</button><button type="button" class="mb pr" id="mOk">Guardar</button></div>`);
+$("mCancel").onclick=closeModal;
+const save=()=>{
+const name=$("mName").value.trim().replace(/\s+/g," ");
+if(name.length<2)return toast("Escribe el nombre del asesor.",true);
+if(name===a.name)return closeModal();
+if(advAll.some(x=>x.id!==a.id&&String(x.store_id)===String(a.store_id)&&advKey(x.name)===advKey(name)))return toast("Ya hay un asesor con ese nombre en la tienda.",true);
+advDo($("mOk"),async()=>{
+const r=await db.from("store_advisors").update({name}).eq("id",a.id).select("id");
+if(r.error)throw r.error;advRows(r);
+},"Nombre actualizado.");
+};
+$("mOk").onclick=save;
+$("mName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();save()}});
+$("mName").focus();$("mName").select();
+}
+
+/* Baja / reactivación */
+function advToggle(id){
+const a=advAll.find(x=>String(x.id)===String(id));if(!a)return;
+const set=v=>advDo($("mOk"),async()=>{
+const r=await db.from("store_advisors").update({active:v}).eq("id",a.id).select("id");
+if(r.error)throw r.error;advRows(r);
+},v?"Asesor reactivado.":"Asesor dado de baja.");
+if(!a.active){
+advDo(null,async()=>{
+const r=await db.from("store_advisors").update({active:true}).eq("id",a.id).select("id");
+if(r.error)throw r.error;advRows(r);
+},"Asesor reactivado.");
+return;
+}
+openModal(`<div class="mic">${ic("user")}</div><h3 id="mttl">Dar de baja a ${esc(a.name)}</h3>
+<p class="mscope" style="text-align:center">${esc(storeName(a.store_id))}</p>
+<p class="mwarn">Dejará de aparecer en el formulario de la tienda y en los filtros. Sus encuestas y envíos anteriores se conservan, y puedes reactivarlo cuando quieras.</p>
+<div class="mbtn"><button type="button" class="mb" id="mCancel">Cancelar</button><button type="button" class="mb del" id="mOk">Dar de baja</button></div>`);
+$("mCancel").onclick=closeModal;
+$("mOk").onclick=()=>set(false);
+}
+
+/* Eliminación definitiva (solo asesores ya dados de baja) */
+function advDelete(id){
+const a=advAll.find(x=>String(x.id)===String(id));if(!a||a.active)return;
+openModal(`<div class="mic">${ic("trash")}</div><h3 id="mttl">Eliminar a ${esc(a.name)}</h3>
+<p class="mscope" style="text-align:center">${esc(storeName(a.store_id))}</p>
+<p class="mwarn">Se borra de la lista de asesores. Las encuestas y envíos ya registrados no se eliminan. Esta acción no se puede deshacer; si dudas, déjalo dado de baja.</p>
+<div class="mbtn"><button type="button" class="mb" id="mCancel">Cancelar</button><button type="button" class="mb del" id="mOk">Eliminar</button></div>`);
+$("mCancel").onclick=closeModal;
+$("mOk").onclick=()=>advDo($("mOk"),async()=>{
+const r=await db.from("store_advisors").delete().eq("id",a.id).select("id");
+if(r.error)throw r.error;advRows(r);
+},"Asesor eliminado.");
+}
+$("advBox").addEventListener("click",e=>{
+const b=e.target.closest("[data-av]");if(!b||!isAdmin)return;
+({edit:advEdit,tog:advToggle,del:advDelete})[b.dataset.av](b.dataset.id);
+});
+
+/* ---------- Usuarios: crear, rol/tienda, contraseña y acceso (solo administrador) ---------- */
+let usrAll=[],usrQ="",usrBusy=false;
+const ROLN={admin:"Administrador",manager:"Gerente"};
+const MAILRX=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function genPw(){
+const L="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz",D="23456789",c=L+D,a=new Uint32Array(12);
+crypto.getRandomValues(a);
+const s=Array.from(a,n=>c[n%c.length]);
+s[0]=L[a[0]%24];s[11]=D[a[11]%8];
+return s.join("");
+}
+/* Llama a la función segura admin-users y devuelve el mensaje real si falla */
+async function usrCall(body){
+const r=await db.functions.invoke("admin-users",{body});
+if(r.error){
+let m=r.error.message||"Error desconocido";
+try{const j=await r.error.context.json();if(j&&j.error)m=j.error}catch(_){}
+throw new Error(m);
+}
+return r.data;
+}
+async function usrLoad(){usrAll=((await usrCall({action:"list"})).users)||[]}
+async function rUsuarios(){
+if(!isAdmin)return;
+if(usrAll.length)drawUsr();
+try{await usrLoad();drawUsr()}
+catch(e){console.error("USUARIOS:",e);$("usrBox").innerHTML='<div class="err">No se pudieron cargar los usuarios: '+esc(e.message)+"</div>"}
+}
+function drawUsr(){
+const fill=(id,first)=>{const s=$(id),o=s.value;s.innerHTML='<option value="">'+first+"</option>"+stores.map(x=>`<option value="${escA(x.id)}">${esc(x.name)}</option>`).join("");if(stores.some(x=>String(x.id)===o))s.value=o};
+fill("usrStore","Elige la tienda");
+$("usrStoreW").classList.toggle("hidden",$("usrRole").value!=="manager");
+const q=usrQ.trim().toLowerCase();
+const act=usrAll.filter(u=>!u.banned).length;
+$("usrCount").textContent=act+(act===1?" activo":" activos")+" · "+(usrAll.length-act)+(usrAll.length-act===1?" desactivado":" desactivados");
+const l=usrAll.filter(u=>!q||String(u.email).toLowerCase().includes(q)).sort((a,b)=>((b.role==="admin")-(a.role==="admin"))||String(a.email).localeCompare(String(b.email)));
+$("usrBox").innerHTML=l.length?l.map(u=>{
+const me=u.id===user.id,rn=u.role?(ROLN[u.role]||u.role):"Sin acceso";
+const sn=u.role==="manager"&&u.store_id?storeName(u.store_id):"";
+return `<div class="av ${u.banned?"off":""}"><div class="avn"><b>${esc(u.email)}${me?' <em class="me2">Tú</em>':""}</b><small>${esc(rn)}${sn?" · "+esc(sn):""}${u.banned?" · Desactivado":""} · ${u.last_sign_in_at?"Último acceso: "+esc(fecha(u.last_sign_in_at)):"Nunca ha entrado"}</small></div><div class="avb"><button type="button" class="btn sm" data-us="pw" data-id="${escA(u.id)}">Contraseña</button>${me?"":`<button type="button" class="btn sm" data-us="edit" data-id="${escA(u.id)}">Rol / tienda</button><button type="button" class="btn sm ${u.banned?"ok":"rd"}" data-us="ban" data-id="${escA(u.id)}">${u.banned?"Reactivar":"Desactivar"}</button>`}</div></div>`;
+}).join(""):'<div class="empty">No hay usuarios que coincidan.</div>';
+}
+async function usrDo(btn,fn){
+if(usrBusy)return false;usrBusy=true;if(btn)btn.disabled=true;
+try{await fn();await usrLoad();drawUsr();return true}
+catch(e){console.error("USUARIOS:",e);toast(e.message||"Error desconocido",true);return false}
+finally{usrBusy=false;if(btn)btn.disabled=false}
+}
+function usrCred(email,pw,title){
+openModal(`<div class="mic ok">${ic("check")}</div><h3 id="mttl">${esc(title)}</h3>
+<div class="msum"><div><span>Correo</span><b>${esc(email)}</b></div><div><span>Contraseña</span><b style="font-family:ui-monospace,Consolas,monospace;user-select:all">${esc(pw)}</b></div></div>
+<p class="mwarn">Cópiala ahora: por seguridad no se vuelve a mostrar. Si se pierde, genera una nueva con “Contraseña”.</p>
+<div class="mbtn"><button type="button" class="mb" id="mCancel">Cerrar</button><button type="button" class="mb pr" id="mOk">Copiar datos</button></div>`);
+$("mCancel").onclick=closeModal;
+$("mOk").onclick=async()=>{try{await navigator.clipboard.writeText("Correo: "+email+"\nContraseña: "+pw);toast("Datos copiados.")}catch(_){toast("No se pudo copiar; cópialos a mano.",true)}};
+}
+
+/* Crear */
+$("usrRole").addEventListener("change",()=>$("usrStoreW").classList.toggle("hidden",$("usrRole").value!=="manager"));
+$("usrGen").onclick=()=>{$("usrPw").value=genPw()};
+$("usrQ").addEventListener("input",e=>{usrQ=e.target.value;drawUsr()});
+$("usrAdd").onclick=async()=>{
+const email=$("usrEmail").value.trim().toLowerCase(),pw=$("usrPw").value,role=$("usrRole").value,sid=$("usrStore").value;
+if(!MAILRX.test(email))return toast("Escribe un correo válido.",true);
+if(pw.length<8)return toast("La contraseña debe tener al menos 8 caracteres.",true);
+if(!role)return toast("Elige el rol.",true);
+if(role==="manager"&&!sid)return toast("Elige la tienda del gerente.",true);
+const ok=await usrDo($("usrAdd"),()=>usrCall({action:"create",email,password:pw,role,store_id:role==="manager"?sid:null}));
+if(ok){$("usrEmail").value="";$("usrPw").value="";usrCred(email,pw,"Usuario creado")}
+};
+
+/* Cambiar contraseña */
+function usrPass(id){
+const u=usrAll.find(x=>x.id===id);if(!u)return;
+openModal(`<h3 id="mttl">Nueva contraseña</h3>
+<p class="mscope" style="text-align:center">${esc(u.email)}</p>
+<input class="srch mi" id="mPw" autocomplete="off" placeholder="Mínimo 8 caracteres">
+<button type="button" class="btn sm" id="mGen" style="margin-top:10px">Generar una segura</button>
+<p class="mwarn">La contraseña anterior deja de funcionar. Si tenía una sesión abierta, puede seguir dentro hasta que ésta caduque.</p>
+<div class="mbtn"><button type="button" class="mb" id="mCancel">Cancelar</button><button type="button" class="mb pr" id="mOk">Guardar</button></div>`);
+$("mCancel").onclick=closeModal;
+$("mGen").onclick=()=>{$("mPw").value=genPw()};
+$("mOk").onclick=async()=>{
+const pw=$("mPw").value;
+if(pw.length<8)return toast("La contraseña debe tener al menos 8 caracteres.",true);
+if(await usrDo($("mOk"),()=>usrCall({action:"set_password",user_id:id,password:pw})))usrCred(u.email,pw,"Contraseña actualizada");
+};
+$("mPw").focus();
+}
+
+/* Cambiar rol / tienda */
+function usrEdit(id){
+const u=usrAll.find(x=>x.id===id);if(!u)return;
+const so=stores.map(s=>`<option value="${escA(s.id)}"${String(s.id)===String(u.store_id)?" selected":""}>${esc(s.name)}</option>`).join("");
+openModal(`<h3 id="mttl">Rol y tienda</h3>
+<p class="mscope" style="text-align:center">${esc(u.email)}</p>
+<label class="mage" style="display:block;margin-top:14px">Rol<select id="mRole" class="sel2" style="max-width:none"><option value="admin"${u.role==="admin"?" selected":""}>Administrador</option><option value="manager"${u.role==="manager"?" selected":""}>Gerente</option></select></label>
+<label class="mage" id="mStoreW" style="display:block">Tienda del gerente<select id="mStore" class="sel2" style="max-width:none"><option value="">Elige la tienda</option>${so}</select></label>
+<p class="mwarn">El cambio aplica la próxima vez que esa persona entre o actualice el panel.</p>
+<div class="mbtn"><button type="button" class="mb" id="mCancel">Cancelar</button><button type="button" class="mb pr" id="mOk">Guardar</button></div>`);
+const tog=()=>$("mStoreW").classList.toggle("hidden",$("mRole").value!=="manager");
+tog();$("mRole").onchange=tog;
+$("mCancel").onclick=closeModal;
+$("mOk").onclick=async()=>{
+const role=$("mRole").value,sid=$("mStore").value;
+if(role==="manager"&&!sid)return toast("Elige la tienda del gerente.",true);
+if(await usrDo($("mOk"),()=>usrCall({action:"update",user_id:id,role,store_id:role==="manager"?sid:null}))){closeModal();toast("Acceso actualizado.")}
+};
+}
+
+/* Desactivar / reactivar */
+function usrBan(id){
+const u=usrAll.find(x=>x.id===id);if(!u)return;
+if(u.banned){
+usrDo(null,()=>usrCall({action:"unban",user_id:id})).then(ok=>{if(ok)toast("Acceso reactivado.")});
+return;
+}
+openModal(`<div class="mic">${ic("user")}</div><h3 id="mttl">Desactivar acceso</h3>
+<p class="mscope" style="text-align:center">${esc(u.email)}</p>
+<p class="mwarn">Esta persona ya no podrá iniciar sesión. Su correo se conserva: puedes reactivarla cuando quieras, o darle una contraseña nueva con “Contraseña”.</p>
+<div class="mbtn"><button type="button" class="mb" id="mCancel">Cancelar</button><button type="button" class="mb del" id="mOk">Desactivar</button></div>`);
+$("mCancel").onclick=closeModal;
+$("mOk").onclick=async()=>{if(await usrDo($("mOk"),()=>usrCall({action:"ban",user_id:id}))){closeModal();toast("Acceso desactivado.")}};
+}
+$("usrBox").addEventListener("click",e=>{
+const b=e.target.closest("[data-us]");if(!b||!isAdmin)return;
+({pw:usrPass,edit:usrEdit,ban:usrBan})[b.dataset.us](b.dataset.id);
+});
 
 /* ---------- Excel ---------- */
 $("excel").onclick=()=>{
