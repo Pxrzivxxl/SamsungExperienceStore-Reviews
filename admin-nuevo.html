@@ -274,6 +274,10 @@ body[data-v=usuarios] .fbar,body[data-v=usuarios] #fToggle{display:none!importan
 .chev{flex:none;width:8px;height:8px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:rotate(45deg);margin:-3px 4px 0 2px;transition:transform .2s}
 .avg.open .chev{transform:rotate(-135deg);margin-top:3px}
 .avl{padding:0 14px 8px;border-top:1px solid var(--ln)}.avl .av:first-child{border-top:0}
+/* ---- ojo para ver la contraseña ---- */
+.pwbox{position:relative}.pwbox input{padding-right:52px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:10px;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer}
+.eye:hover{background:var(--bg);color:var(--ink)}.eye .ic{width:22px;height:22px}
 </style>
 </head>
 <body data-v="resumen">
@@ -287,7 +291,7 @@ body[data-v=usuarios] .fbar,body[data-v=usuarios] #fToggle{display:none!importan
 <label for="email">Correo</label>
 <input id="email" type="email" autocomplete="username" placeholder="Escribe tu correo">
 <label for="password">Contraseña</label>
-<input id="password" type="password" autocomplete="current-password" placeholder="Escribe tu contraseña">
+<div class="pwbox"><input id="password" type="password" autocomplete="current-password" placeholder="Escribe tu contraseña"><button type="button" class="eye" id="pwEye" aria-label="Mostrar contraseña" aria-pressed="false"></button></div>
 <button class="btn p" id="loginBtn">Entrar</button>
 <div id="loginError" class="err hidden"></div>
 </div>
@@ -475,6 +479,8 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 pct:'<path d="M19 5L5 19M7 7h.01M17 17h.01"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/>',
 timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+eyeoff:'<path d="M17.9 17.9A10.4 10.4 0 0 1 12 19C5.6 19 2 12 2 12a18 18 0 0 1 4.1-5M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M14.1 14.1a3 3 0 0 1-4.2-4.2M3 3l18 18"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 21a7 7 0 0 0-3-5.8"/>'
 };
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||""}</svg>`;
@@ -502,6 +508,17 @@ $("fToggle").onclick=()=>{const o=$("fbar").classList.toggle("open");$("fToggle"
 function showErr(t){const e=$("loginError");e.textContent=t;e.classList.remove("hidden")}
 function start(){if(!window.supabase){showErr("No se pudo cargar Supabase.");return false}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);return true}
 async function enter(){await setup();$("login").classList.add("hidden");$("app").classList.remove("hidden");setView(initialView());await load()}
+/* Mensajes de acceso en español y sin tecnicismos */
+function loginMsg(e){
+const t=String((e&&(e.code||""))+" "+(e&&e.message||"")).toLowerCase();
+if(/invalid.?login|invalid.?credentials/.test(t))return "Correo o contraseña incorrectos. Revísalos e inténtalo de nuevo.";
+if(/not.?confirmed/.test(t))return "Tu correo aún no está confirmado.";
+if(/banned/.test(t))return "Tu acceso está desactivado. Habla con el administrador.";
+if(/rate.?limit|too many/.test(t))return "Demasiados intentos. Espera un momento e inténtalo de nuevo.";
+if(/failed to fetch|network|load failed/.test(t))return "Sin conexión. Revisa tu internet e inténtalo de nuevo.";
+if(e&&e.message&&/^(El |La |No se encontró)/.test(e.message))return e.message;
+return "No se pudo iniciar sesión. Inténtalo de nuevo.";
+}
 async function loginAdmin(){
 $("loginError").classList.add("hidden");
 const email=$("email").value.trim().toLowerCase(),pw=$("password").value;
@@ -516,7 +533,7 @@ user=r.data.user;if(!user)throw new Error("No se encontró el usuario.");
 await enter();
 }catch(e){
 console.error(e);try{await db.auth.signOut()}catch(_){}
-showErr("No se pudo iniciar sesión: "+(e.message||"Error desconocido"));
+showErr(loginMsg(e));if(/credentials/i.test(String(e&&(e.code||e.message))))try{$("password").focus();$("password").select()}catch(_){}
 }finally{b.disabled=false;b.textContent="Entrar"}
 }
 async function setup(){
@@ -539,12 +556,20 @@ if(!r.data.session)return;
 user=r.data.session.user;await enter();
 }catch(e){console.error("SESSION:",e);try{await db.auth.signOut()}catch(_){}}
 }
+function pwShow(on){
+$("password").type=on?"text":"password";
+$("pwEye").innerHTML=ic(on?"eyeoff":"eye");
+$("pwEye").setAttribute("aria-pressed",String(on));
+$("pwEye").setAttribute("aria-label",on?"Ocultar contraseña":"Mostrar contraseña");
+}
+pwShow(false);
+$("pwEye").onclick=()=>{pwShow($("password").type==="password");$("password").focus()};
 $("loginBtn").onclick=loginAdmin;
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();loginAdmin()}});
 async function doLogout(){
-if(db)await db.auth.signOut();
+try{if(db)await db.auth.signOut()}catch(_){}
 user=null;isAdmin=false;storeId=null;reviews=[];stores=[];advisors=[];advAll=[];usrAll=[];filtered=[];base=[];selected.clear();
-$("app").classList.add("hidden");$("login").classList.remove("hidden");$("password").value="";
+$("app").classList.add("hidden");$("login").classList.remove("hidden");$("password").value="";pwShow(false);
 }
 document.querySelectorAll(".lo").forEach(b=>b.onclick=doLogout);
 
@@ -1278,11 +1303,17 @@ s[0]=L[a[0]%24];s[11]=D[a[11]%8];
 return s.join("");
 }
 /* Llama a la función segura admin-users y devuelve el mensaje real si falla */
-async function usrCall(body){
+async function usrCall(body,retry){
 const r=await db.functions.invoke("admin-users",{body});
 if(r.error){
 let m=r.error.message||"Error desconocido";
+const st=r.error.context&&r.error.context.status;
 try{const j=await r.error.context.json();if(j&&j.error)m=j.error}catch(_){}
+if(st===401&&!retry){
+/* sesión caducada: se renueva una vez y se reintenta */
+try{const x=await db.auth.refreshSession();if(!x.error&&x.data&&x.data.session)return usrCall(body,true)}catch(_){}
+}
+if(st===401)m="Tu sesión ya no es válida. Cierra sesión y vuelve a entrar. ("+m+")";
 throw new Error(m);
 }
 return r.data;
@@ -1290,7 +1321,7 @@ return r.data;
 async function usrLoad(){usrAll=((await usrCall({action:"list"})).users)||[]}
 async function rUsuarios(){
 if(!isAdmin)return;
-if(usrAll.length)drawUsr();
+drawUsr();if(!usrAll.length)$("usrBox").innerHTML='<div class="empty">Cargando…</div>';
 try{await usrLoad();drawUsr()}
 catch(e){console.error("USUARIOS:",e);$("usrBox").innerHTML='<div class="err">No se pudieron cargar los usuarios: '+esc(e.message)+"</div>"}
 }
@@ -1344,13 +1375,20 @@ openModal(`<h3 id="mttl">Nueva contraseña</h3>
 <p class="mscope" style="text-align:center">${esc(u.email)}</p>
 <input class="srch mi" id="mPw" autocomplete="off" placeholder="Mínimo 8 caracteres">
 <button type="button" class="btn sm" id="mGen" style="margin-top:10px">Generar una segura</button>
-<p class="mwarn">La contraseña anterior deja de funcionar. Si tenía una sesión abierta, puede seguir dentro hasta que ésta caduque.</p>
+<p class="mwarn">${id===user.id?"Al guardar se cerrará tu sesión y deberás entrar con la nueva contraseña.":"La contraseña anterior deja de funcionar. Si tenía una sesión abierta, puede seguir dentro hasta que ésta caduque."}</p>
 <div class="mbtn"><button type="button" class="mb" id="mCancel">Cancelar</button><button type="button" class="mb pr" id="mOk">Guardar</button></div>`);
 $("mCancel").onclick=closeModal;
 $("mGen").onclick=()=>{$("mPw").value=genPw()};
 $("mOk").onclick=async()=>{
 const pw=$("mPw").value;
 if(pw.length<8)return toast("La contraseña debe tener al menos 8 caracteres.",true);
+if(id===user.id){
+if(usrBusy)return;usrBusy=true;$("mOk").disabled=true;
+try{await usrCall({action:"set_password",user_id:id,password:pw});closeModal();toast("Contraseña actualizada. Entra con la nueva.");await doLogout()}
+catch(e){console.error("USUARIOS:",e);toast(e.message||"Error desconocido",true)}
+finally{usrBusy=false;if($("mOk"))$("mOk").disabled=false}
+return;
+}
 if(await usrDo($("mOk"),()=>usrCall({action:"set_password",user_id:id,password:pw})))usrCred(u.email,pw,"Contraseña actualizada");
 };
 $("mPw").focus();
